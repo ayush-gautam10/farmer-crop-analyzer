@@ -4,11 +4,15 @@ services:
     env: python
     region: oregon
     plan: free
-    buildCommand: "cd backend && pip install -r requirements.txt"
+    runtime: python-3.11
+    buildCommand: "pip install -r backend/requirements.txt"
     startCommand: "cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT"
     envVars:
       - key: MONGODB_URL
         scope: run
         value: mongodb+srv://username:password@cluster0.mongodb.net/farmer_crop_analyzer?retryWrites=true&w=majority
       - key: DEBUG
-        value: "False"
+        value: "false"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+

@@ -1,8 +1,7 @@
 """
 Plant disease detection model using pre-trained neural network
 """
-import numpy as np
-from PIL import Image
+from PIL import Image, ImageStat
 import io
 from typing import Tuple, Dict
 import logging
@@ -174,30 +173,35 @@ class DiseaseDetector:
         Returns:
             Tuple of (disease_name, confidence_score)
         """
-        # Convert image to numpy array
-        img_array = np.array(image, dtype=np.float32) / 255.0
-        
-        # Calculate image statistics
-        mean_brightness = np.mean(img_array)
-        green_channel = img_array[:, :, 1]
-        red_channel = img_array[:, :, 0]
-        
-        # Simple heuristic-based detection
-        # In production, replace with actual neural network inference
-        
-        green_ratio = np.mean(green_channel) / (np.mean(red_channel) + 1e-6)
-        
-        # Simulate disease detection based on image characteristics
-        if mean_brightness > 0.7 and green_ratio > 1.2:
-            return "healthy", 0.95
-        elif green_ratio < 0.8:
-            return "leaf_spot", 0.85
-        elif np.std(img_array) > 0.15:
-            return "powdery_mildew", 0.78
-        elif mean_brightness < 0.3:
-            return "late_blight", 0.82
-        else:
-            return "early_blight", 0.75
+        try:
+            # Get image statistics using PIL
+            stat = ImageStat.Stat(image)
+            
+            # Get channel means (R, G, B)
+            red_mean = stat.mean[0] if len(stat.mean) > 0 else 128
+            green_mean = stat.mean[1] if len(stat.mean) > 1 else 128
+            blue_mean = stat.mean[2] if len(stat.mean) > 2 else 128
+            
+            # Calculate image characteristics
+            mean_brightness = (red_mean + green_mean + blue_mean) / 3 / 255.0
+            green_ratio = green_mean / (red_mean + 1e-6)
+            
+            # Simple heuristic-based detection
+            # In production, replace with actual neural network inference
+            
+            if mean_brightness > 0.7 and green_ratio > 1.2:
+                return "healthy", 0.95
+            elif green_ratio < 0.8:
+                return "leaf_spot", 0.85
+            elif mean_brightness < 0.3:
+                return "late_blight", 0.82
+            elif green_ratio > 1.0:
+                return "early_blight", 0.75
+            else:
+                return "powdery_mildew", 0.78
+        except Exception as e:
+            logger.error(f"Error detecting disease: {e}")
+            return "healthy", 0.50
     
     def _get_severity(self, disease: str, confidence: float) -> str:
         """

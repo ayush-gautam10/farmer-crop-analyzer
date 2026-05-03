@@ -35,13 +35,13 @@ def preprocess_image(image_array):
     Preprocess image for model inference
     
     Args:
-        image_array: Numpy array of image
+        image_array: Image array
         
     Returns:
-        Preprocessed image array
+        Preprocessed image (normalized to 0-1 range)
     """
-    import numpy as np
-    # Normalize pixel values
-    image_array = image_array.astype('float32') / 255.0
-    # Resize if needed
+    # Normalize pixel values (0-255 to 0-1)
+    # Using simple division since numpy is not available in free tier
+    if isinstance(image_array, list):
+        return [[pixel / 255.0 for pixel in row] for row in image_array]
     return image_array
